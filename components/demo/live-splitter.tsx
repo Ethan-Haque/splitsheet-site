@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useReducer, useState } from 'react'
-import { ArrowRight, Minus, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { ArrowRight, Minus, Plus, RotateCcw, X } from 'lucide-react'
 import { Avatar } from '@/components/ui/primitives'
 import { DEMO_SEED, MAX_EXPENSES, MAX_WEIGHT, demoReducer, type DemoAction } from '@/lib/demo'
 import {
@@ -15,15 +15,9 @@ import {
   type Person,
   type TripData,
 } from '@/lib/expense-data'
-import { personBreakdown } from '@/lib/insights'
 import { cn } from '@/lib/utils'
 
-// A hard, offset shadow rather than a soft blur: a sheet of paper laid on the
-// page, not a card floating over it.
-const card =
-  'overflow-hidden rounded-lg border border-foreground/20 bg-card shadow-[8px_8px_0_0_var(--color-muted)] dark:shadow-[8px_8px_0_0_var(--color-border)]'
-
-const label = 'font-mono text-[10px] tracking-widest text-muted-foreground uppercase'
+const heading = 'text-xs font-semibold text-muted-foreground'
 
 /**
  * A three-person trip you can edit, with balances and the settle-up plan
@@ -35,39 +29,42 @@ export function LiveSplitter() {
   const [trip, dispatch] = useReducer(demoReducer, DEMO_SEED)
   const balances = useMemo(() => computeBalances(trip), [trip])
   const transfers = useMemo(() => computeSettlements(trip, balances), [trip, balances])
-  const spend = useMemo(() => personBreakdown(trip), [trip])
-  const total = tripTotal(trip)
   const edited = trip !== DEMO_SEED
 
   return (
-    <section aria-labelledby="demo-title" className={card}>
-      <header className="flex items-baseline gap-3 border-b border-foreground/20 px-4 py-3 sm:px-5">
-        <h2 id="demo-title" className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">
-          {trip.name}
-        </h2>
-        <p className={cn(label, 'flex shrink-0 items-center gap-1.5')}>
-          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-          Live · edit anything
-        </p>
+    <section
+      aria-labelledby="demo-title"
+      className="overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-stone-900/10 dark:shadow-black/50"
+    >
+      <header className="flex items-center gap-3 px-5 pt-5 pb-4">
+        <div className="min-w-0 flex-1">
+          <h2 id="demo-title" className="truncate text-lg font-semibold tracking-tight">
+            {trip.name}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {formatMoney(tripTotal(trip))} across {trip.expenses.length}{' '}
+            {trip.expenses.length === 1 ? 'expense' : 'expenses'}
+          </p>
+        </div>
+        <div className="flex -space-x-1.5" aria-hidden>
+          {trip.people.map((p) => (
+            <Avatar key={p.id} person={p} className="ring-2 ring-card" />
+          ))}
+        </div>
       </header>
 
-      <ol className="divide-y divide-border" aria-label="Expenses">
-        {trip.expenses.map((e, i) => (
-          <ExpenseRow key={e.id} n={i + 1} expense={e} trip={trip} dispatch={dispatch} />
+      <ul className="space-y-2 px-3" aria-label="Expenses">
+        {trip.expenses.map((e) => (
+          <ExpenseRow key={e.id} expense={e} trip={trip} dispatch={dispatch} />
         ))}
-      </ol>
+      </ul>
 
-      <div className="rule-double mx-4 flex items-baseline justify-between pt-2 pb-3 sm:mx-5">
-        <span className={label}>Trip total</span>
-        <span className="font-mono text-base font-semibold tabular-nums">{formatMoney(total)}</span>
-      </div>
-
-      <div className="flex items-center gap-2 border-t border-border px-4 py-2 sm:px-5">
+      <div className="flex items-center gap-2 px-3 pt-2 pb-3">
         <button
           type="button"
           onClick={() => dispatch({ type: 'add' })}
           disabled={trip.expenses.length >= MAX_EXPENSES}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-primary hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-primary hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
         >
           <Plus className="size-4" aria-hidden />
           Add expense
@@ -76,15 +73,15 @@ export function LiveSplitter() {
           type="button"
           onClick={() => dispatch({ type: 'reset' })}
           disabled={!edited}
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-0"
         >
           <RotateCcw className="size-3.5" aria-hidden />
           Reset
         </button>
       </div>
 
-      <div className="grid border-t border-border sm:grid-cols-2">
-        <Balances trip={trip} balances={balances} spend={spend} />
+      <div className="grid gap-5 border-t border-border bg-muted/50 px-5 py-5 sm:grid-cols-2">
+        <Balances trip={trip} balances={balances} />
         <SettleUp trip={trip} transfers={transfers} />
       </div>
     </section>
@@ -92,38 +89,29 @@ export function LiveSplitter() {
 }
 
 function ExpenseRow({
-  n,
   expense: e,
   trip,
   dispatch,
 }: {
-  n: number
   expense: Expense
   trip: TripData
   dispatch: React.Dispatch<DemoAction>
 }) {
-  const shares = e.splitMode === 'shares'
   const payerSelectId = `${e.id}-payer`
 
   return (
-    // The row number hangs in a margin, as a spreadsheet's does.
-    <li className="relative py-2.5 pr-4 pl-10 sm:pr-5 sm:pl-11">
-      <span className="absolute top-3 left-3 font-mono text-[11px] text-muted-foreground tabular-nums sm:left-4" aria-hidden>
-        {String(n).padStart(2, '0')}
-      </span>
+    <li className="group rounded-2xl border border-border p-3">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{e.description}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            <span className="font-mono text-[10px] tracking-wider uppercase">{e.category}</span>
-            <span aria-hidden>·</span>
-            <label htmlFor={payerSelectId}>paid by</label>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+            <label htmlFor={payerSelectId}>Paid by</label>
             <select
               id={payerSelectId}
               value={e.paidBy}
               onChange={(ev) => dispatch({ type: 'setPaidBy', id: e.id, personId: ev.target.value })}
               // iOS Safari zooms the page on focus for any field under 16px.
-              className="-ml-0.5 rounded bg-transparent py-0.5 pr-1 font-medium max-sm:text-base text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="rounded-md bg-transparent py-0.5 pr-1 font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 max-sm:text-base"
             >
               {trip.people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -138,27 +126,18 @@ function ExpenseRow({
           label={`${e.description} amount`}
           onCommit={(amount) => dispatch({ type: 'setAmount', id: e.id, amount })}
         />
+        <button
+          type="button"
+          onClick={() => dispatch({ type: 'remove', id: e.id })}
+          aria-label={`Remove ${e.description}`}
+          className="-mr-1 rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+        >
+          <X className="size-3.5" aria-hidden />
+        </button>
       </div>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div role="group" aria-label={`${e.description} split mode`} className="flex rounded-md bg-muted p-0.5 text-xs">
-          {(['equal', 'shares'] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              aria-pressed={e.splitMode === mode}
-              onClick={() => dispatch({ type: 'setMode', id: e.id, mode })}
-              className={cn(
-                'rounded px-2 py-1 font-medium capitalize text-muted-foreground transition-colors',
-                e.splitMode === mode && 'bg-card text-foreground shadow-sm',
-              )}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
-
-        <div role="group" aria-label={`Who ${e.description} is split between`} className="flex items-center gap-1">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div role="group" aria-label={`Who ${e.description} is split between`} className="flex items-center gap-0.5">
           {trip.people.map((p) => {
             const on = e.participants.includes(p.id)
             return (
@@ -167,7 +146,7 @@ function ExpenseRow({
                 type="button"
                 aria-pressed={on}
                 aria-label={`Split with ${p.name}`}
-                title={on ? `Remove ${p.name} from this split` : `Add ${p.name} to this split`}
+                title={on ? `Take ${p.name} off this expense` : `Add ${p.name} to this expense`}
                 onClick={() => dispatch({ type: 'toggleParticipant', id: e.id, personId: p.id })}
                 className="rounded-full p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
               >
@@ -177,18 +156,26 @@ function ExpenseRow({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => dispatch({ type: 'remove', id: e.id })}
-          aria-label={`Remove ${e.description}`}
-          className="ml-auto rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"
-        >
-          <Trash2 className="size-3.5" aria-hidden />
-        </button>
+        <div role="group" aria-label={`${e.description} split mode`} className="ml-auto flex rounded-full bg-muted p-0.5 text-xs">
+          {(['equal', 'shares'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={e.splitMode === mode}
+              onClick={() => dispatch({ type: 'setMode', id: e.id, mode })}
+              className={cn(
+                'rounded-full px-2.5 py-1 font-medium text-muted-foreground capitalize transition-colors',
+                e.splitMode === mode && 'bg-card text-foreground shadow-sm',
+              )}
+            >
+              {mode === 'equal' ? 'Evenly' : 'By shares'}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {shares && (
-        <div className="mt-2 flex flex-wrap gap-2">
+      {e.splitMode === 'shares' && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {e.participants.map((id) => {
             const p = personById(trip, id)
             if (!p) return null
@@ -234,7 +221,7 @@ function AmountInput({
   }
 
   return (
-    <label className="flex h-8 w-[6.5rem] shrink-0 items-center border-b border-input px-1 font-mono text-sm tabular-nums max-sm:text-base focus-within:border-ring focus-within:bg-accent/40">
+    <label className="flex h-9 w-[6.75rem] shrink-0 items-center rounded-xl bg-muted px-2.5 text-sm font-semibold tabular-nums focus-within:ring-2 focus-within:ring-ring/50 max-sm:text-base">
       <span className="text-muted-foreground" aria-hidden>
         $
       </span>
@@ -264,18 +251,18 @@ function WeightStepper({
   onChange: (weight: number) => void
 }) {
   const btn =
-    'flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30'
+    'flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30'
   return (
     <div
       role="group"
       aria-label={`${person.name}'s shares`}
-      className="flex items-center gap-1 rounded-md border border-border py-0.5 pr-0.5 pl-1.5"
+      className="flex items-center gap-1 rounded-full border border-border py-0.5 pr-0.5 pl-1"
     >
       <Avatar person={person} size="sm" />
       <button type="button" className={btn} onClick={() => onChange(weight - 1)} disabled={weight <= 1} aria-label={`Fewer shares for ${person.name}`}>
         <Minus className="size-3" aria-hidden />
       </button>
-      <span className="w-3 text-center font-mono text-xs tabular-nums" aria-live="polite">
+      <span className="w-3 text-center text-xs font-semibold tabular-nums" aria-live="polite">
         {weight}
       </span>
       <button type="button" className={btn} onClick={() => onChange(weight + 1)} disabled={weight >= MAX_WEIGHT} aria-label={`More shares for ${person.name}`}>
@@ -285,56 +272,32 @@ function WeightStepper({
   )
 }
 
-function Balances({
-  trip,
-  balances,
-  spend,
-}: {
-  trip: TripData
-  balances: Record<string, number>
-  spend: ReturnType<typeof personBreakdown>
-}) {
-  const largest = Math.max(0.01, ...Object.values(balances).map(Math.abs))
-
+function Balances({ trip, balances }: { trip: TripData; balances: Record<string, number> }) {
   return (
-    <div className="px-4 py-3 sm:px-5">
-      <h3 className={label}>Balances</h3>
+    <div>
+      <h3 className={heading}>Balances</h3>
       <ul className="mt-2.5 space-y-2">
         {trip.people.map((p) => {
           const net = balances[p.id] ?? 0
           const dir = balanceDirection(net)
-          const s = spend.find((x) => x.personId === p.id)
           return (
-            <li key={p.id}>
-              <div className="flex items-center gap-2">
-                <Avatar person={p} size="sm" />
-                <span className="flex-1 text-sm font-medium">{p.name}</span>
-                <span
-                  className={cn(
-                    'font-mono text-sm font-semibold tabular-nums',
-                    dir === 'up' && 'text-primary',
-                    dir === 'down' && 'text-destructive',
-                    dir === 'even' && 'text-muted-foreground',
-                  )}
-                >
-                  {dir === 'up' ? '+' : dir === 'down' ? '−' : ''}
-                  {formatMoney(Math.abs(net))}
+            <li key={p.id} className="flex items-center gap-2">
+              <Avatar person={p} size="sm" />
+              <span className="flex-1 text-sm">{p.name}</span>
+              <span
+                className={cn(
+                  'text-sm font-semibold tabular-nums',
+                  dir === 'up' && 'text-primary',
+                  dir === 'down' && 'text-destructive',
+                  dir === 'even' && 'text-muted-foreground',
+                )}
+              >
+                <span className="sr-only">
+                  {dir === 'up' ? 'gets back ' : dir === 'down' ? 'owes ' : 'even, '}
                 </span>
-              </div>
-              {/* Diverging bar: right of centre gets back, left of centre owes. */}
-              <div className="relative mt-1 h-1 bg-muted" aria-hidden>
-                <span className="absolute inset-y-0 left-1/2 w-px bg-border" />
-                <span
-                  className={cn(
-                    'absolute inset-y-0 transition-all duration-300',
-                    dir === 'up' ? 'left-1/2 bg-primary' : 'right-1/2 bg-destructive',
-                  )}
-                  style={{ width: `${(Math.abs(net) / largest) * 50}%` }}
-                />
-              </div>
-              <p className="mt-1 text-[11px] text-muted-foreground max-sm:hidden">
-                paid {formatMoney(s?.paid ?? 0)} · share {formatMoney(s?.share ?? 0)}
-              </p>
+                <span aria-hidden>{dir === 'up' ? '+' : dir === 'down' ? '−' : ''}</span>
+                {formatMoney(Math.abs(net))}
+              </span>
             </li>
           )
         })}
@@ -351,18 +314,18 @@ function SettleUp({
   transfers: ReturnType<typeof computeSettlements>
 }) {
   return (
-    <div className="border-t border-border px-4 py-3 sm:border-t-0 sm:border-l sm:px-5">
-      <h3 className={label}>
-        Settle up
-        <span className="ml-1.5 rounded-sm bg-accent px-1.5 py-px text-accent-foreground normal-case tracking-normal">
+    <div className="max-sm:border-t max-sm:border-border max-sm:pt-5">
+      <h3 className={heading}>
+        To settle up{' '}
+        <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-accent-foreground">
           {transfers.length} {transfers.length === 1 ? 'payment' : 'payments'}
         </span>
       </h3>
       <div aria-live="polite">
         {transfers.length === 0 ? (
-          <p className="mt-2.5 text-sm text-muted-foreground">Everyone is squared up. Nothing to settle.</p>
+          <p className="mt-2.5 text-sm text-muted-foreground">Everyone’s square. Nothing to pay.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-border">
+          <ul className="mt-2.5 space-y-2">
             {transfers.map((t) => {
               const from = personById(trip, t.from)
               const to = personById(trip, t.to)
@@ -370,16 +333,13 @@ function SettleUp({
               return (
                 <li
                   key={`${t.from}-${t.to}`}
-                  className="flex items-center gap-2 py-2"
+                  className="flex items-center gap-1.5 rounded-xl bg-card px-2.5 py-1.5 text-sm shadow-sm"
                 >
-                  <Avatar person={from} size="sm" />
-                  <span className="flex min-w-0 flex-1 items-center gap-1 text-sm">
-                    <span className="truncate">{from.name}</span>
-                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                    <span className="sr-only">pays</span>
-                    <span className="truncate">{to.name}</span>
-                  </span>
-                  <span className="font-mono text-sm font-semibold tabular-nums">{formatMoney(t.amount)}</span>
+                  <span className="truncate font-medium">{from.name}</span>
+                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="sr-only">pays</span>
+                  <span className="min-w-0 flex-1 truncate">{to.name}</span>
+                  <span className="font-semibold tabular-nums">{formatMoney(t.amount)}</span>
                 </li>
               )
             })}

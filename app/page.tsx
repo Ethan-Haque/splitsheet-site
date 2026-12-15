@@ -1,11 +1,10 @@
-import { Colophon } from '@/components/sections/colophon'
-import { FeatureGallery } from '@/components/sections/feature-gallery'
+import { BuiltWith } from '@/components/sections/built-with'
 import { FinalCta, Footer } from '@/components/sections/closing'
+import { Faq } from '@/components/sections/faq'
+import { Features } from '@/components/sections/features'
 import { Hero } from '@/components/sections/hero'
-import { Journey } from '@/components/sections/journey'
+import { HowItWorks } from '@/components/sections/how-it-works'
 import { Nav } from '@/components/sections/nav'
-import { SheetTabs } from '@/components/sections/sheet-tabs'
-import { SplitAnatomy } from '@/components/sections/split-anatomy'
 
 export default function Home() {
   return (
@@ -13,14 +12,13 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
-        <Journey />
-        <SplitAnatomy />
-        <FeatureGallery />
-        <Colophon />
+        <HowItWorks />
+        <Features />
+        <Faq />
         <FinalCta />
+        <BuiltWith />
       </main>
       <Footer />
-      <SheetTabs />
     </>
   )
 }

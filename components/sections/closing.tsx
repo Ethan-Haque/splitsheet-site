@@ -1,71 +1,92 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Container, Logo, buttonClass } from '@/components/ui/primitives'
 import { APP_URL, AUTHOR, REPOS, SIGNUP_URL } from '@/lib/site'
+import { cn } from '@/lib/utils'
 
-// The page closes the way a ledger does: a final line, a double rule, and the
-// account marked settled. The word stands in for a figure on purpose: the page
-// shows no balance it didn't get from the vendored math.
 export function FinalCta() {
   return (
-    <section id="start" aria-labelledby="cta-title" className="border-t border-foreground/15 pt-20 pb-16 sm:pt-28 sm:pb-24">
-      <Container className="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-        <div className="lg:col-span-8 lg:col-start-3" data-reveal>
-          <div className="flex items-baseline justify-between gap-4 border-t border-foreground/80 py-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">
-            <span>Closing balance</span>
-            <span className="text-primary">Settled</span>
-          </div>
-          <div className="rule-double" aria-hidden />
-
-          <h2
-            id="cta-title"
-            className="mt-12 text-5xl leading-[0.95] font-semibold tracking-[-0.045em] text-balance sm:text-6xl xl:text-7xl"
-          >
-            Start your next trip.
+    <section aria-labelledby="cta-title" className="py-20 sm:py-24">
+      <Container>
+        <div
+          className="relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-20"
+          data-reveal
+        >
+          <div className="sheet-grid absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" aria-hidden />
+          <h2 id="cta-title" className="relative mx-auto max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+            Start the sheet for your next trip.
           </h2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Free to use. Create an account, start a trip, and send the link to the group.
+          <p className="relative mx-auto mt-5 max-w-lg text-lg text-pretty opacity-90">
+            Friends don’t need an account to be added.
           </p>
-          <a href={SIGNUP_URL} className={`${buttonClass('primary', 'lg')} mt-10`}>
-            Create your trip
-            <ArrowUpRight aria-hidden />
-          </a>
+          <div className="relative mt-9 flex flex-wrap justify-center gap-3 max-sm:flex-col">
+            <a href={SIGNUP_URL} className={cn(buttonClass('inverse', 'lg'), 'max-sm:w-full')}>
+              Start a trip
+              <ArrowRight aria-hidden />
+            </a>
+            <a
+              href={APP_URL}
+              className={cn(
+                buttonClass('ghost', 'lg'),
+                'border-current/30 text-primary-foreground hover:bg-black/10 max-sm:w-full',
+              )}
+            >
+              Sign in
+            </a>
+          </div>
         </div>
       </Container>
     </section>
   )
 }
 
-export function Footer() {
-  const links = [
-    { href: APP_URL, label: 'Open the app' },
-    { href: SIGNUP_URL, label: 'Create an account' },
-    { href: AUTHOR.portfolio, label: 'Portfolio' },
-    { href: AUTHOR.github, label: 'GitHub' },
-    { href: AUTHOR.linkedin, label: 'LinkedIn' },
-    ...[REPOS.web, REPOS.api, REPOS.site].map((r) => ({ href: r.url, label: r.name })),
-  ]
+const COLUMNS = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Open the app', href: APP_URL },
+      { label: 'Create an account', href: SIGNUP_URL },
+      { label: 'How it works', href: '#how-it-works' },
+      { label: 'FAQ', href: '#faq' },
+    ],
+  },
+  {
+    title: 'Code',
+    links: Object.values(REPOS).map((r) => ({ label: r.name, href: r.url })),
+  },
+  {
+    title: 'Made by',
+    links: [
+      { label: AUTHOR.name, href: AUTHOR.portfolio },
+      { label: 'GitHub', href: AUTHOR.github },
+      { label: 'LinkedIn', href: AUTHOR.linkedin },
+    ],
+  },
+]
 
+export function Footer() {
   return (
-    // The bottom padding keeps the last line clear of the fixed sheet tabs.
-    <footer className="border-t border-foreground/15 pb-24">
-      <Container className="grid grid-cols-1 gap-8 py-12 lg:grid-cols-12 lg:gap-x-8">
+    <footer className="border-t border-border">
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <Logo />
-        </div>
-        <nav aria-label="Footer" className="lg:col-span-10">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className="hover:text-foreground hover:underline">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 font-mono text-xs text-muted-foreground">
-            © 2026 {AUTHOR.name} · MIT licensed
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Split group trip expenses in one shared sheet, and settle up in a few payments.
           </p>
-        </nav>
+        </div>
+        {COLUMNS.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <h2 className="text-sm font-semibold">{c.title}</h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+              {c.links.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href} className="hover:text-foreground">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </Container>
     </footer>
   )

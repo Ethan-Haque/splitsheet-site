@@ -1,36 +1,34 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { RevealObserver } from '@/components/ui/reveal-observer'
-import { SITE_URL } from '@/lib/site'
+import { CURRENCY_COUNT, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
 
-const description =
-  'Split trip expenses with friends in a shared, spreadsheet-style ledger: live balances for everyone, and a settle-up plan that clears the group in as few payments as it can.'
+const title = 'Splitsheet: group trips, without the money math'
+const description = `Log trip expenses in one sheet your whole group shares. Uneven and itemized splits, ${CURRENCY_COUNT} currencies, live balances, and a settle-up plan that tells everyone who to pay.`
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Splitsheet: split trip expenses in one shared sheet',
+  title,
   description,
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     url: '/',
     siteName: 'Splitsheet',
-    title: 'Splitsheet: split trip expenses in one shared sheet',
+    title,
     description,
   },
   twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = {
-  // Lets the sheet tabs pad for the iOS home indicator via safe-area-inset-bottom.
-  viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f0e0c' },
   ],
 }
 

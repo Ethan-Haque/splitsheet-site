@@ -1,6 +1,5 @@
 import {
   round2,
-  shareOf,
   type Category,
   type Expense,
   type Person,
@@ -164,88 +163,3 @@ function nextId(state: TripData): string {
   while (taken.has(`e${n}`)) n++
   return `e${n}`
 }
-
-export type AnatomyRow = {
-  personId: string
-  weight: number
-  /** Exact, unrounded share in cents — what a naive split would show. */
-  exactCents: number
-  flooredCents: number
-  /** 1 if this person receives one of the leftover cents, else 0. */
-  bonusCents: 0 | 1
-  /** The share the app actually charges, straight from `shareOf`. */
-  share: number
-}
-
-/**
- * The largest-remainder allocation of one shares/equal expense, step by step,
- * for the page's "anatomy of a split" walkthrough.
- *
- * The walkthrough re-derives the steps itself, since the app's allocator is
- * private, but `share` comes from the vendored `shareOf`. The test suite checks
- * that floor + bonus always lands on it, so the explanation cannot drift from
- * what the app does.
- */
-export function splitAnatomy(e: Expense): AnatomyRow[] {
-  const totalCents = Math.round(round2(e.amount) * 100)
-  const ids = [...e.participants].sort()
-  const weights = ids.map((id) => (e.splitMode === 'equal' ? 1 : (e.splits?.[id] ?? 0)))
-  const totalWeight = weights.reduce((s, w) => s + w, 0)
-  const exact = ids.map((_, i) => (totalWeight > 0 ? (totalCents * weights[i]) / totalWeight : 0))
-  const floored = exact.map(Math.floor)
-  let leftover = totalCents - floored.reduce((s, c) => s + c, 0)
-  const winners = new Set<string>()
-  for (const { id } of ids
-    .map((id, i) => ({ id, frac: exact[i] - floored[i] }))
-    .sort((a, b) => b.frac - a.frac || (a.id < b.id ? -1 : 1))) {
-    if (leftover <= 0) break
-    winners.add(id)
-    leftover--
-  }
-  return ids.map((id, i) => ({
-    personId: id,
-    weight: weights[i],
-    exactCents: exact[i],
-    flooredCents: floored[i],
-    bonusCents: winners.has(id) ? 1 : 0,
-    share: shareOf(e, id),
-  }))
-}
-
-/**
- * The counterexample from the doc comment on `computeSettlements`: nets of
- * {+4, +3, −1, −3, −3}, which the greedy plan clears in four payments where
- * three would do. The page shows both plans side by side.
- */
-export const GREEDY_CASE: TripData = (() => {
-  const nets: [string, number][] = [
-    ['Ana', 4],
-    ['Ben', 3],
-    ['Cy', -1],
-    ['Dee', -3],
-    ['Eli', -3],
-  ]
-  return {
-    ...DEMO_SEED,
-    people: nets.map(([name], i) => ({ id: `g${i + 1}`, name, color: (i + 1) as Person['color'] })),
-    expenses: [],
-    settlements: [],
-    // One direct charge per person against a counterparty outside the trip.
-    // computeBalances skips ids that are not members, so each member's net
-    // comes out as exactly the figure above.
-    charges: nets.map(([, net], i) => ({
-      id: `c${i + 1}`,
-      from: net < 0 ? `g${i + 1}` : 'outside',
-      to: net < 0 ? 'outside' : `g${i + 1}`,
-      description: '',
-      amount: Math.abs(net),
-    })),
-  }
-})()
-
-/** A three-payment plan for GREEDY_CASE, found by hand; the tests check it clears everyone. */
-export const GREEDY_OPTIMAL = [
-  { from: 'g4', to: 'g2', amount: 3 },
-  { from: 'g5', to: 'g1', amount: 3 },
-  { from: 'g3', to: 'g1', amount: 1 },
-]

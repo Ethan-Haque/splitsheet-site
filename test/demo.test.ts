@@ -8,12 +8,9 @@ import {
 } from '@/lib/expense-data'
 import {
   DEMO_SEED,
-  GREEDY_CASE,
-  GREEDY_OPTIMAL,
   MAX_EXPENSES,
   MAX_WEIGHT,
   demoReducer,
-  splitAnatomy,
   type DemoAction,
 } from '@/lib/demo'
 
@@ -126,53 +123,5 @@ describe('demoReducer', () => {
     )
     const total = Object.values(computeBalances(data)).reduce((s, v) => s + v, 0)
     expect(Math.abs(total)).toBeLessThan(1e-9)
-  })
-})
-
-describe('splitAnatomy', () => {
-  it('walks the smoke-test taxi: the odd cent goes to the largest remainder', () => {
-    expect(splitAnatomy(byId(DEMO_SEED, 'e3'))).toEqual([
-      { personId: 'p1', weight: 2, exactCents: 5000.5, flooredCents: 5000, bonusCents: 1, share: 50.01 },
-      { personId: 'p2', weight: 1, exactCents: 2500.25, flooredCents: 2500, bonusCents: 0, share: 25 },
-      { personId: 'p3', weight: 1, exactCents: 2500.25, flooredCents: 2500, bonusCents: 0, share: 25 },
-    ])
-  })
-
-  it('breaks equal remainders by lowest member id', () => {
-    const rows = splitAnatomy({ ...byId(DEMO_SEED, 'e1'), amount: 100 })
-    expect(rows.map((r) => r.bonusCents)).toEqual([1, 0, 0])
-  })
-
-  // The walkthrough re-derives the allocator's steps; this is what stops the
-  // explanation from drifting away from the vendored shareOf.
-  it('agrees with shareOf on every amount and weighting it can be shown', () => {
-    const base = byId(DEMO_SEED, 'e3')
-    for (let cents = 0; cents <= 2000; cents += 7) {
-      for (const splits of [{ p1: 1, p2: 1, p3: 1 }, { p1: 2, p2: 1, p3: 1 }, { p1: 3, p2: 5, p3: 9 }]) {
-        const rows = splitAnatomy({ ...base, amount: cents / 100, splits })
-        for (const r of rows) {
-          expect((r.flooredCents + r.bonusCents) / 100).toBeCloseTo(r.share, 10)
-        }
-        expect(rows.reduce((s, r) => s + r.flooredCents + r.bonusCents, 0)).toBe(cents)
-      }
-    }
-  })
-})
-
-describe('greedy settle-up counterexample', () => {
-  it('has the nets the source comment describes', () => {
-    expect(Object.values(computeBalances(GREEDY_CASE))).toEqual([4, 3, -1, -3, -3])
-  })
-
-  it('takes the greedy plan four payments', () => {
-    expect(computeSettlements(GREEDY_CASE)).toHaveLength(4)
-  })
-
-  it('is cleared by the three-payment plan shown beside it', () => {
-    const settled = computeBalances({
-      ...GREEDY_CASE,
-      settlements: GREEDY_OPTIMAL.map((t, i) => ({ ...t, id: `s${i}`, date: '2026-06-12', note: '' })),
-    })
-    expect(Object.values(settled).every((v) => Math.abs(v) < 1e-9)).toBe(true)
   })
 })

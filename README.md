@@ -1,6 +1,6 @@
 # splitsheet-site
 
-The landing page for [Splitsheet](https://trip.ethanhaque.ca), a trip expense splitter with a spreadsheet-style ledger, live balances, and a settle-up plan. Its hero is a working demo: edit a three-person trip and watch the balances and settle-up payments recompute, using the **app's own money math**, in the browser, with no backend.
+The landing page for [Splitsheet](https://trip.ethanhaque.ca), a group trip expense splitter: one shared sheet, live balances, and a settle-up plan that tells everyone who to pay. Its hero is a working demo: edit a three-person trip and watch the balances and settle-up payments recompute, using the **app's own money math**, in the browser, with no backend.
 
 ![The landing page hero: headline on the left, the live splitter on the right showing three expenses, balances, and a two-payment settle-up plan](docs/hero.webp)
 
@@ -10,22 +10,21 @@ Built with Next.js 16 (App Router, static export), React 19, TypeScript `strict`
 
 - **The demo runs production code, not a mock.** `lib/expense-data.ts` and `lib/insights.ts` are copied unedited from [`splitsheet-web`](https://github.com/Ethan-Haque/splitsheet-web), with their test suites. `tools/verify-vendor.mjs` pins them by SHA-256 and CI fails if a copy is touched. See [ADR 0002](docs/adr/0002-vendor-the-money-math.md).
 - **The opening numbers are asserted twice.** The demo trip is the same one `splitsheet-web`'s Playwright smoke test types into the deployed app. `test/demo.test.ts` pins the same balances (+$119.99 / −$65.00 / −$54.99) here, so the landing page and production can't quietly disagree.
-- **The explanation can't drift from the code.** The "anatomy of a split" table re-derives the largest-remainder steps for display. A test sweeps amounts and weightings to check that those steps always land on the vendored `shareOf`.
-- **It's honest about the algorithm.** The greedy settle-up plan isn't always minimal (the exact problem is NP-hard). The page shows the counterexample from the source's own doc comment next to the optimal plan, and the tests prove both plans clear the balances.
-- **Almost everything is a Server Component.** Only the demo, the sheet tabs, and a single reveal-on-scroll IntersectionObserver ship JavaScript. The rest is static HTML rendered at build time, including the anatomy table and the Open Graph image, both computed by the vendored math.
+- **Almost everything is a Server Component.** Only the demo and a single reveal-on-scroll IntersectionObserver ship JavaScript. The FAQ uses native `<details>`, and the Open Graph image is rendered at build time from the vendored math.
 
 ## Page map
 
+The page is written for someone planning a group trip first, with the engineering story in a short section after the closing call to action.
+
 | Section | File |
 | --- | --- |
-| Masthead, sticky | `components/sections/nav.tsx` |
-| § 01 Hero + live splitter | `components/sections/hero.tsx`, `components/demo/live-splitter.tsx`, `lib/demo.ts` |
-| § 02 How it works (5 steps beside the ledger and settle-up screens) | `components/sections/journey.tsx` |
-| § 03 Anatomy of a split, greedy vs. optimal | `components/sections/split-anatomy.tsx` |
-| § 04 Features index | `components/sections/feature-gallery.tsx` |
-| § 05 Colophon: the vendored digest and demo balances, read at build time | `components/sections/colophon.tsx` |
-| Closing CTA, footer | `components/sections/closing.tsx` |
-| Sheet tabs, a floating dock that appears after the hero, ending in a "+ New trip" sign-up tab | `components/sections/sheet-tabs.tsx` |
+| Sticky nav | `components/sections/nav.tsx` |
+| Hero + live splitter | `components/sections/hero.tsx`, `components/demo/live-splitter.tsx`, `lib/demo.ts` |
+| How it works: three steps beside app screenshots | `components/sections/how-it-works.tsx` |
+| Features, grouped by job, plus an "and also" list | `components/sections/features.tsx` |
+| FAQ | `components/sections/faq.tsx` |
+| Closing CTA and footer | `components/sections/closing.tsx` |
+| How it's built (stack, live sync, offline, vendored math) | `components/sections/built-with.tsx` |
 
 Every outbound link and quoted figure lives in `lib/site.ts`.
 

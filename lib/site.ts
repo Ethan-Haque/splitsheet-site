@@ -39,5 +39,16 @@ export const REPOS = {
   },
 } satisfies Record<string, Repo>
 
-/** Why the money math is copied in rather than reimplemented; the colophon links here. */
+/** Why the money math is copied in rather than reimplemented. */
 export const VENDOR_ADR_URL = `${REPOS.site.url}/blob/master/docs/adr/0002-vendor-the-money-math.md`
+
+/** Why this page is plain files behind nginx, with no Node server. */
+export const STATIC_ADR_URL = `${REPOS.site.url}/blob/master/docs/adr/0001-static-export.md`
+
+/**
+ * Currencies an expense can be paid in, each converted at the ECB reference
+ * rate for its date. The length of `CURRENCIES` in splitsheet-web's lib/currency.ts.
+ */
+export const CURRENCY_COUNT = 30
+
+export const LICENSE = 'MIT'
