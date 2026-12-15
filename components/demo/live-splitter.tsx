@@ -18,8 +18,12 @@ import {
 import { personBreakdown } from '@/lib/insights'
 import { cn } from '@/lib/utils'
 
+// A hard, offset shadow rather than a soft blur: a sheet of paper laid on the
+// page, not a card floating over it.
 const card =
-  'overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-black/[0.06] dark:shadow-black/50'
+  'overflow-hidden rounded-lg border border-foreground/20 bg-card shadow-[8px_8px_0_0_var(--color-muted)] dark:shadow-[8px_8px_0_0_var(--color-border)]'
+
+const label = 'font-mono text-[10px] tracking-widest text-muted-foreground uppercase'
 
 /**
  * A three-person trip you can edit, with balances and the settle-up plan
@@ -37,31 +41,28 @@ export function LiveSplitter() {
 
   return (
     <section aria-labelledby="demo-title" className={card}>
-      <header className="flex items-center gap-3 border-b border-border px-4 py-2.5 sm:px-5">
-        <div className="min-w-0 flex-1">
-          <h2 id="demo-title" className="truncate font-semibold tracking-tight">
-            {trip.name}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            <span className="mr-1.5 inline-block size-1.5 translate-y-[-1px] rounded-full bg-primary align-middle" />
-            Live demo · edit anything
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="font-mono text-sm font-semibold tabular-nums">{formatMoney(total)}</p>
-          <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-            Trip total
-          </p>
-        </div>
+      <header className="flex items-baseline gap-3 border-b border-foreground/20 px-4 py-3 sm:px-5">
+        <h2 id="demo-title" className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">
+          {trip.name}
+        </h2>
+        <p className={cn(label, 'flex shrink-0 items-center gap-1.5')}>
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+          Live · edit anything
+        </p>
       </header>
 
       <ol className="divide-y divide-border" aria-label="Expenses">
-        {trip.expenses.map((e) => (
-          <ExpenseRow key={e.id} expense={e} trip={trip} dispatch={dispatch} />
+        {trip.expenses.map((e, i) => (
+          <ExpenseRow key={e.id} n={i + 1} expense={e} trip={trip} dispatch={dispatch} />
         ))}
       </ol>
 
-      <div className="flex items-center gap-2 border-t border-border bg-muted/40 px-4 py-2.5 sm:px-5">
+      <div className="rule-double mx-4 flex items-baseline justify-between pt-2 pb-3 sm:mx-5">
+        <span className={label}>Trip total</span>
+        <span className="font-mono text-base font-semibold tabular-nums">{formatMoney(total)}</span>
+      </div>
+
+      <div className="flex items-center gap-2 border-t border-border px-4 py-2 sm:px-5">
         <button
           type="button"
           onClick={() => dispatch({ type: 'add' })}
@@ -91,10 +92,12 @@ export function LiveSplitter() {
 }
 
 function ExpenseRow({
+  n,
   expense: e,
   trip,
   dispatch,
 }: {
+  n: number
   expense: Expense
   trip: TripData
   dispatch: React.Dispatch<DemoAction>
@@ -103,12 +106,17 @@ function ExpenseRow({
   const payerSelectId = `${e.id}-payer`
 
   return (
-    <li className="px-4 py-2 sm:px-5">
+    // The row number hangs in a margin, as a spreadsheet's does.
+    <li className="relative py-2.5 pr-4 pl-10 sm:pr-5 sm:pl-11">
+      <span className="absolute top-3 left-3 font-mono text-[11px] text-muted-foreground tabular-nums sm:left-4" aria-hidden>
+        {String(n).padStart(2, '0')}
+      </span>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{e.description}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            <span className="rounded bg-muted px-1.5 py-px text-[11px]">{e.category}</span>
+            <span className="font-mono text-[10px] tracking-wider uppercase">{e.category}</span>
+            <span aria-hidden>·</span>
             <label htmlFor={payerSelectId}>paid by</label>
             <select
               id={payerSelectId}
@@ -226,7 +234,7 @@ function AmountInput({
   }
 
   return (
-    <label className="flex h-8 w-[6.5rem] shrink-0 items-center rounded-md border border-input bg-background px-2 font-mono text-sm tabular-nums max-sm:text-base focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
+    <label className="flex h-8 w-[6.5rem] shrink-0 items-center border-b border-input px-1 font-mono text-sm tabular-nums max-sm:text-base focus-within:border-ring focus-within:bg-accent/40">
       <span className="text-muted-foreground" aria-hidden>
         $
       </span>
@@ -290,7 +298,7 @@ function Balances({
 
   return (
     <div className="px-4 py-3 sm:px-5">
-      <h3 className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Balances</h3>
+      <h3 className={label}>Balances</h3>
       <ul className="mt-2.5 space-y-2">
         {trip.people.map((p) => {
           const net = balances[p.id] ?? 0
@@ -314,11 +322,11 @@ function Balances({
                 </span>
               </div>
               {/* Diverging bar: right of centre gets back, left of centre owes. */}
-              <div className="relative mt-1 h-1.5 rounded-full bg-muted" aria-hidden>
+              <div className="relative mt-1 h-1 bg-muted" aria-hidden>
                 <span className="absolute inset-y-0 left-1/2 w-px bg-border" />
                 <span
                   className={cn(
-                    'absolute inset-y-0 rounded-full transition-all duration-300',
+                    'absolute inset-y-0 transition-all duration-300',
                     dir === 'up' ? 'left-1/2 bg-primary' : 'right-1/2 bg-destructive',
                   )}
                   style={{ width: `${(Math.abs(net) / largest) * 50}%` }}
@@ -344,9 +352,9 @@ function SettleUp({
 }) {
   return (
     <div className="border-t border-border px-4 py-3 sm:border-t-0 sm:border-l sm:px-5">
-      <h3 className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 className={label}>
         Settle up
-        <span className="ml-1.5 rounded-full bg-accent px-1.5 py-px font-mono text-accent-foreground normal-case">
+        <span className="ml-1.5 rounded-sm bg-accent px-1.5 py-px text-accent-foreground normal-case tracking-normal">
           {transfers.length} {transfers.length === 1 ? 'payment' : 'payments'}
         </span>
       </h3>
@@ -354,7 +362,7 @@ function SettleUp({
         {transfers.length === 0 ? (
           <p className="mt-2.5 text-sm text-muted-foreground">Everyone is squared up. Nothing to settle.</p>
         ) : (
-          <ul className="mt-2.5 space-y-1.5">
+          <ul className="mt-2 divide-y divide-border">
             {transfers.map((t) => {
               const from = personById(trip, t.from)
               const to = personById(trip, t.to)
@@ -362,7 +370,7 @@ function SettleUp({
               return (
                 <li
                   key={`${t.from}-${t.to}`}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5"
+                  className="flex items-center gap-2 py-2"
                 >
                   <Avatar person={from} size="sm" />
                   <span className="flex min-w-0 flex-1 items-center gap-1 text-sm">

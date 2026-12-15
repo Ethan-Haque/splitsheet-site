@@ -38,3 +38,6 @@ export const REPOS = {
     url: 'https://github.com/Ethan-Haque/splitsheet-site',
   },
 } satisfies Record<string, Repo>
+
+/** Why the money math is copied in rather than reimplemented; the colophon links here. */
+export const VENDOR_ADR_URL = `${REPOS.site.url}/blob/master/docs/adr/0002-vendor-the-money-math.md`

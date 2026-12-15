@@ -18,13 +18,13 @@ Built with Next.js 16 (App Router, static export), React 19, TypeScript `strict`
 
 | Section | File |
 | --- | --- |
-| Nav, sticky | `components/sections/nav.tsx` |
-| Hero + live splitter | `components/sections/hero.tsx`, `components/demo/live-splitter.tsx`, `lib/demo.ts` |
-| Ledger showcase | `components/sections/showcase.tsx` |
-| How it works (5 steps) | `components/sections/how-it-works.tsx` |
-| Anatomy of a split, greedy vs. optimal | `components/sections/split-anatomy.tsx` |
-| Feature grid | `components/sections/feature-gallery.tsx` |
-| Maker note, CTA, footer | `components/sections/closing.tsx` |
+| Masthead, sticky | `components/sections/nav.tsx` |
+| § 01 Hero + live splitter | `components/sections/hero.tsx`, `components/demo/live-splitter.tsx`, `lib/demo.ts` |
+| § 02 How it works (5 steps beside the ledger and settle-up screens) | `components/sections/journey.tsx` |
+| § 03 Anatomy of a split, greedy vs. optimal | `components/sections/split-anatomy.tsx` |
+| § 04 Features index | `components/sections/feature-gallery.tsx` |
+| § 05 Colophon: the vendored digest and demo balances, read at build time | `components/sections/colophon.tsx` |
+| Closing CTA, footer | `components/sections/closing.tsx` |
 | Sheet tabs, a floating dock that appears after the hero, ending in a "+ New trip" sign-up tab | `components/sections/sheet-tabs.tsx` |
 
 Every outbound link and quoted figure lives in `lib/site.ts`.

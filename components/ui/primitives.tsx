@@ -7,19 +7,19 @@ type ButtonSize = 'md' | 'lg'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
-  outline: 'border-border bg-card hover:bg-muted',
+  outline: 'border-foreground/80 bg-transparent hover:bg-foreground hover:text-background',
   ghost: 'hover:bg-muted',
 }
 
 const SIZES: Record<ButtonSize, string> = {
   md: 'h-9 gap-1.5 px-3 text-sm',
-  lg: 'h-11 gap-2 px-5 text-[0.95rem]',
+  lg: 'h-12 gap-2 px-6 text-[0.95rem]',
 }
 
 /** Button look for links and buttons alike; the page's CTAs are all links. */
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md') {
   return cn(
-    'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-lg border border-transparent font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+    'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
     VARIANTS[variant],
     SIZES[size],
   )
@@ -29,7 +29,7 @@ export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
-      <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <Table2 className="size-[18px]" aria-hidden />
       </span>
       <span className="text-lg font-semibold tracking-tight">Splitsheet</span>
@@ -78,30 +78,91 @@ export function Avatar({
   )
 }
 
-export function SectionHeading({
-  eyebrow,
+/**
+ * A section opens like a chapter of a ledger book: its number and label sit in
+ * the left margin, where a spreadsheet keeps its row numbers, and the title
+ * takes the body columns. On phones the margin folds up above the title.
+ */
+export function SectionHead({
+  n,
+  label,
   title,
+  titleId,
   children,
-  align = 'left',
 }: {
-  eyebrow: string
+  n: number
+  label: string
   title: React.ReactNode
+  titleId: string
   children?: React.ReactNode
-  align?: 'left' | 'center'
 }) {
   return (
-    <div className={cn('max-w-2xl', align === 'center' && 'mx-auto text-center')} data-reveal>
-      <p className="font-mono text-xs font-medium tracking-widest text-primary uppercase">
-        {eyebrow}
+    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-12" data-reveal>
+      <p className="flex items-baseline gap-3 font-mono text-xs tracking-widest text-muted-foreground uppercase lg:col-span-2 lg:flex-col lg:gap-1.5 lg:pt-3">
+        <span className="text-primary">§ {String(n).padStart(2, '0')}</span>
+        <span>{label}</span>
       </p>
-      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        {title}
-      </h2>
-      {children && (
-        <p className="mt-4 text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+      <div className="lg:col-span-10">
+        <h2
+          id={titleId}
+          className="max-w-4xl text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl"
+        >
+          {title}
+        </h2>
+        {children && (
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
+            {children}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * One line of a ledger: a row number in the margin, then a heading and its
+ * body. Layout only; any figure passed in was computed elsewhere.
+ */
+export function LedgerRow({
+  n,
+  title,
+  children,
+  aside,
+  className,
+}: {
+  n: number
+  title: React.ReactNode
+  children: React.ReactNode
+  aside?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <li
+      className={cn('grid grid-cols-[2.5rem_1fr_auto] gap-x-4 border-t border-border py-6', className)}
+      data-reveal
+    >
+      <span className="pt-1 font-mono text-xs text-muted-foreground tabular-nums">
+        {String(n).padStart(2, '0')}
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+        <div className="mt-2 text-[0.95rem] leading-relaxed text-pretty text-muted-foreground">
           {children}
-        </p>
-      )}
+        </div>
+      </div>
+      {aside && <div className="pt-1 font-mono text-sm tabular-nums">{aside}</div>}
+    </li>
+  )
+}
+
+/** A quoted figure, set large in mono with its caption under a hairline. */
+export function Figure({ value, caption }: { value: React.ReactNode; caption: React.ReactNode }) {
+  return (
+    <div>
+      <p className="font-mono text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{value}</p>
+      <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-muted-foreground">
+        {caption}
+      </p>
     </div>
   )
 }
@@ -119,20 +180,17 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-black/5 dark:shadow-black/40',
+        'overflow-hidden rounded-lg border border-foreground/15 bg-card',
         className,
       )}
     >
-      <div className="flex items-center gap-3 border-b border-border bg-muted/60 px-3 py-2">
-        <span className="flex gap-1.5" aria-hidden>
-          <span className="size-2.5 rounded-full bg-border" />
-          <span className="size-2.5 rounded-full bg-border" />
-          <span className="size-2.5 rounded-full bg-border" />
+      <div className="flex items-center gap-3 border-b border-foreground/15 px-3 py-1.5">
+        <span className="flex gap-1" aria-hidden>
+          <span className="size-2 rounded-full border border-foreground/25" />
+          <span className="size-2 rounded-full border border-foreground/25" />
+          <span className="size-2 rounded-full border border-foreground/25" />
         </span>
-        <span className="min-w-0 flex-1 truncate rounded-md bg-background px-2.5 py-0.5 text-center font-mono text-[11px] text-muted-foreground">
-          {url}
-        </span>
-        <span className="w-[42px]" aria-hidden />
+        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">{url}</span>
       </div>
       {children}
     </div>
@@ -140,5 +198,5 @@ export function BrowserFrame({
 }
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn('mx-auto w-full max-w-6xl px-4 sm:px-6', className)}>{children}</div>
+  return <div className={cn('mx-auto w-full max-w-7xl px-5 sm:px-8', className)}>{children}</div>
 }

@@ -9,7 +9,10 @@ export const contentType = 'image/png'
 
 const COLORS = { 1: '#0f766e', 2: '#2563eb', 3: '#c2410c', 4: '#7c3aed', 5: '#db2777' } as const
 
-/** The share card: headline on the left, the demo trip's settle-up plan on the right. */
+/**
+ * The share card, set like the page: a ledger sheet with the headline on the
+ * left and the demo trip's settle-up plan on the right, closed by a double rule.
+ */
 export default function OpengraphImage() {
   const transfers = computeSettlements(DEMO_SEED)
   return new ImageResponse(
@@ -22,8 +25,11 @@ export default function OpengraphImage() {
           alignItems: 'center',
           gap: 64,
           padding: 80,
-          background: '#09090b',
-          color: '#fafafa',
+          background: '#fafafa',
+          // Ledger ruling, as on the hero.
+          backgroundImage: 'linear-gradient(to bottom, #e4e4e7 1px, transparent 1px)',
+          backgroundSize: '100% 42px',
+          color: '#09090b',
           fontFamily: 'sans-serif',
         }}
       >
@@ -32,10 +38,10 @@ export default function OpengraphImage() {
             <LogoMark />
             Splitsheet
           </div>
-          <div style={{ marginTop: 40, fontSize: 64, fontWeight: 700, lineHeight: 1.1, letterSpacing: -2 }}>
+          <div style={{ marginTop: 40, fontSize: 68, fontWeight: 700, lineHeight: 1, letterSpacing: -3 }}>
             Every trip expense, in one shared sheet.
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: '#a1a1aa' }}>
+          <div style={{ marginTop: 28, fontSize: 28, color: '#66666f' }}>
             Live balances. Settle up in as few payments as it can.
           </div>
         </div>
@@ -43,28 +49,50 @@ export default function OpengraphImage() {
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: 16,
             width: 420,
             padding: 28,
-            borderRadius: 24,
-            background: '#18181b',
-            border: '1px solid #27272a',
+            borderRadius: 8,
+            background: '#ffffff',
+            border: '2px solid #d4d4d8',
+            boxShadow: '10px 10px 0 0 #e4e4e7',
           }}
         >
-          <div style={{ fontSize: 20, color: '#a1a1aa', letterSpacing: 2 }}>SETTLE UP</div>
+          <div
+            style={{
+              fontSize: 18,
+              color: '#66666f',
+              letterSpacing: 3,
+              paddingBottom: 12,
+              borderBottom: '2px solid #09090b',
+              display: 'flex',
+            }}
+          >
+            SETTLE UP
+          </div>
           {transfers.map((t) => {
             const from = personById(DEMO_SEED, t.from)!
             const to = personById(DEMO_SEED, t.to)!
             return (
-              <div key={t.from} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 28 }}>
+              <div
+                key={t.from}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  fontSize: 28,
+                  padding: '14px 0',
+                  borderBottom: '1px solid #e4e4e7',
+                }}
+              >
                 <Dot color={COLORS[from.color]} letter={from.name[0]} />
-                <span style={{ color: '#71717a' }}>→</span>
+                <span style={{ color: '#a1a1aa' }}>→</span>
                 <Dot color={COLORS[to.color]} letter={to.name[0]} />
                 <span style={{ flex: 1 }} />
-                <span style={{ color: '#22c55e', fontWeight: 600 }}>{formatMoney(t.amount)}</span>
+                <span style={{ color: '#15803d', fontWeight: 600 }}>{formatMoney(t.amount)}</span>
               </div>
             )
           })}
+          <div style={{ marginTop: 18, height: 7, borderTop: '2px solid #09090b', borderBottom: '2px solid #09090b', display: 'flex' }} />
         </div>
       </div>
     ),

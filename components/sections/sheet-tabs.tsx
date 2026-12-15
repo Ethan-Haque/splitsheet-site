@@ -11,10 +11,10 @@ type Sheet = { id: string; label: string; color?: ChartColor }
 
 const SHEETS: Sheet[] = [
   { id: 'top', label: 'Overview' },
-  { id: 'ledger', label: 'Ledger', color: 1 },
-  { id: 'how', label: 'How it works', color: 2 },
-  { id: 'math', label: 'The math', color: 3 },
-  { id: 'features', label: 'Features', color: 4 },
+  { id: 'journey', label: 'How it works', color: 1 },
+  { id: 'math', label: 'The math', color: 2 },
+  { id: 'features', label: 'Features', color: 3 },
+  { id: 'colophon', label: 'Colophon', color: 4 },
 ]
 
 /** The closing call to action, where the last tab takes over as the next step. */
@@ -89,7 +89,7 @@ export function SheetTabs() {
       inert={docked === false}
       // The bottom offset adds the iOS home-indicator inset; it needs
       // viewport-fit=cover (app/layout) to be non-zero at all.
-      className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-xl border border-border bg-card/85 p-1 shadow-lg shadow-black/5 backdrop-blur-md transition-[opacity,transform] duration-300"
+      className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-lg border border-foreground/20 bg-card/90 p-1 shadow-[4px_4px_0_0_var(--color-muted)] backdrop-blur-md dark:shadow-[4px_4px_0_0_var(--color-border)] transition-[opacity,transform] duration-300"
     >
       {/* Phones get icon-only tabs, so the current sheet's name floats above the
           dock instead, where it can't change the dock's width. Keyed so it fades

@@ -23,14 +23,6 @@
 
   --destructive: #dc2626;
 
-  /* Fill for the closing call-to-action panel. Not --primary: that brightens in
-     dark mode to read as green text on black, and a whole panel of it glares
-     and leaves every label on it dark-on-neon. Deeper than light-mode primary
-     too, so the panel's 75%-white captions still clear 4.5:1. Same in both
-     themes. */
-  --cta: #166534;
-  --cta-foreground: #ffffff;
-
   --chart-1: #0f766e;
   --chart-2: #2563eb;
   --chart-3: #c2410c;
@@ -66,6 +58,13 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
+  /* Squarer than the app's corners: the page is set like a printed ledger,
+     where boxes are ruled, not pillowed. */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -79,8 +78,6 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-cta: var(--cta);
-  --color-cta-foreground: var(--cta-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -167,11 +164,19 @@ html.js [data-sheet-dock]:not([data-shown]) {
   }
 }
 
-/* Faint ledger grid behind the hero: the product is a spreadsheet, so the page
-   opens on graph paper. */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
+/* Faint horizontal ruling, like the lines of a ledger book. Only horizontals:
+   the page is a book you write down, not graph paper. */
+.ledger-lines {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--border) 80%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 100% 2rem;
+}
+
+/* The accountant's double rule under a total: the line that says the column
+   is closed and the figure below it is final. */
+.rule-double {
+  border-top: 3px double var(--foreground);
 }
