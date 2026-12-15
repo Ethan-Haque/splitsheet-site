@@ -7,7 +7,9 @@ import type { ChartColor } from '@/lib/expense-data'
 import { SIGNUP_URL } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
-const SHEETS: { id: string; label: string; color?: ChartColor }[] = [
+type Sheet = { id: string; label: string; color?: ChartColor }
+
+const SHEETS: Sheet[] = [
   { id: 'top', label: 'Overview' },
   { id: 'ledger', label: 'Ledger', color: 1 },
   { id: 'how', label: 'How it works', color: 2 },
@@ -76,6 +78,8 @@ export function SheetTabs() {
     }
   }, [])
 
+  const current = atCta ? undefined : SHEETS.find((s) => s.id === active)
+
   return (
     <nav
       aria-label="Sheets"
@@ -87,20 +91,36 @@ export function SheetTabs() {
       // viewport-fit=cover (app/layout) to be non-zero at all.
       className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-xl border border-border bg-card/85 p-1 shadow-lg shadow-black/5 backdrop-blur-md transition-[opacity,transform] duration-300"
     >
+      {/* Phones get icon-only tabs, so the current sheet's name floats above the
+          dock instead, where it can't change the dock's width. Keyed so it fades
+          in again on each change. The tabs carry their own sr-only labels. */}
+      {current && (
+        <span
+          key={current.id}
+          className="sheet-label absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-card/85 px-2 py-0.5 text-xs font-medium shadow-sm backdrop-blur-md sm:hidden"
+          aria-hidden
+        >
+          <SheetIcon sheet={current} />
+          {current.label}
+        </span>
+      )}
       {/* Scrolls only as a last resort on the narrowest phones; the sign-up tab
           sits outside it so it can never be scrolled away. */}
-      <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto">
+      <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
         {SHEETS.map((s) => {
           const on = !atCta && active === s.id
           return (
             <a
               key={s.id}
               href={`#${s.id}`}
+              title={s.label}
               aria-current={on ? 'true' : undefined}
               className={cn(
                 tabBase,
-                // On a phone only the current sheet has room for its label.
-                on ? 'px-3' : 'max-sm:w-9 max-sm:justify-center sm:px-3',
+                // On a phone every tab is icon-only, the current one included: a
+                // label that came and went resized the centred dock, so it slid
+                // sideways on every section change.
+                'max-sm:w-9 max-sm:justify-center sm:px-3',
                 // The inset shadow is the spreadsheet's "current sheet" line,
                 // drawn without changing the tab's height.
                 on
@@ -108,12 +128,8 @@ export function SheetTabs() {
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )}
             >
-              {s.color ? (
-                <span className={cn('size-2 shrink-0 rounded-full', CHART_BG[s.color])} aria-hidden />
-              ) : (
-                <LayoutGrid className="size-3.5 shrink-0 text-primary" aria-hidden />
-              )}
-              <span className={on ? 'max-w-28 truncate sm:max-w-none' : 'max-sm:sr-only'}>{s.label}</span>
+              <SheetIcon sheet={s} />
+              <span className="max-sm:sr-only">{s.label}</span>
             </a>
           )
         })}
@@ -136,5 +152,13 @@ export function SheetTabs() {
         New trip
       </a>
     </nav>
+  )
+}
+
+function SheetIcon({ sheet }: { sheet: Sheet }) {
+  return sheet.color ? (
+    <span className={cn('size-2 shrink-0 rounded-full', CHART_BG[sheet.color])} aria-hidden />
+  ) : (
+    <LayoutGrid className="size-3.5 shrink-0 text-primary" aria-hidden />
   )
 }

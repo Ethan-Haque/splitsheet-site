@@ -134,12 +134,25 @@ html.js [data-sheet-dock]:not([data-shown]) {
   animation: sheet-nudge 1.8s ease-out infinite;
 }
 
+/* The phone-only label naming the current sheet, replayed on each change. */
+@keyframes sheet-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.sheet-label {
+  animation: sheet-label-in 200ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .sheet-nudge {
+  .sheet-nudge,
+  .sheet-label {
     animation: none;
   }
 

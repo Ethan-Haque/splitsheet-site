@@ -7,7 +7,7 @@ export function FinalCta() {
     <section id="start" aria-labelledby="cta-title" className="border-t border-border bg-card/50 pt-20 pb-6 sm:pt-28 sm:pb-10">
       <Container>
         <div
-          className="relative overflow-hidden rounded-3xl bg-cta px-6 py-12 text-cta-foreground sm:px-10 sm:py-16 lg:px-14"
+          className="relative overflow-hidden rounded-3xl bg-cta px-5 py-12 text-cta-foreground sm:px-10 sm:py-16 lg:px-14"
           data-reveal
         >
           <div
@@ -60,8 +60,8 @@ export function Footer() {
 
   return (
     <footer className="bg-card/50">
-      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div>
+      <Container className="grid grid-cols-2 gap-10 py-14 sm:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="col-span-2 sm:col-span-3 lg:col-span-1">
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
             Split trip expenses in one shared sheet. Settle up in as few payments as it can find.

@@ -37,7 +37,7 @@ export function LiveSplitter() {
 
   return (
     <section aria-labelledby="demo-title" className={card}>
-      <header className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-2.5 sm:px-5">
         <div className="min-w-0 flex-1">
           <h2 id="demo-title" className="truncate font-semibold tracking-tight">
             {trip.name}
@@ -103,7 +103,7 @@ function ExpenseRow({
   const payerSelectId = `${e.id}-payer`
 
   return (
-    <li className="px-4 py-2.5 sm:px-5">
+    <li className="px-4 py-2 sm:px-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{e.description}</p>
@@ -114,7 +114,8 @@ function ExpenseRow({
               id={payerSelectId}
               value={e.paidBy}
               onChange={(ev) => dispatch({ type: 'setPaidBy', id: e.id, personId: ev.target.value })}
-              className="-ml-0.5 rounded bg-transparent py-0.5 pr-1 font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60"
+              // iOS Safari zooms the page on focus for any field under 16px.
+              className="-ml-0.5 rounded bg-transparent py-0.5 pr-1 font-medium max-sm:text-base text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               {trip.people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -131,7 +132,7 @@ function ExpenseRow({
         />
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <div role="group" aria-label={`${e.description} split mode`} className="flex rounded-md bg-muted p-0.5 text-xs">
           {(['equal', 'shares'] as const).map((mode) => (
             <button
@@ -225,7 +226,7 @@ function AmountInput({
   }
 
   return (
-    <label className="flex h-8 w-[6.5rem] shrink-0 items-center rounded-md border border-input bg-background px-2 font-mono text-sm tabular-nums focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
+    <label className="flex h-8 w-[6.5rem] shrink-0 items-center rounded-md border border-input bg-background px-2 font-mono text-sm tabular-nums max-sm:text-base focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
       <span className="text-muted-foreground" aria-hidden>
         $
       </span>
@@ -288,9 +289,9 @@ function Balances({
   const largest = Math.max(0.01, ...Object.values(balances).map(Math.abs))
 
   return (
-    <div className="px-4 py-4 sm:px-5">
+    <div className="px-4 py-3 sm:px-5">
       <h3 className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Balances</h3>
-      <ul className="mt-3 space-y-2.5">
+      <ul className="mt-2.5 space-y-2">
         {trip.people.map((p) => {
           const net = balances[p.id] ?? 0
           const dir = balanceDirection(net)
@@ -313,7 +314,7 @@ function Balances({
                 </span>
               </div>
               {/* Diverging bar: right of centre gets back, left of centre owes. */}
-              <div className="relative mt-1.5 h-1.5 rounded-full bg-muted" aria-hidden>
+              <div className="relative mt-1 h-1.5 rounded-full bg-muted" aria-hidden>
                 <span className="absolute inset-y-0 left-1/2 w-px bg-border" />
                 <span
                   className={cn(
@@ -323,7 +324,7 @@ function Balances({
                   style={{ width: `${(Math.abs(net) / largest) * 50}%` }}
                 />
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-[11px] text-muted-foreground max-sm:hidden">
                 paid {formatMoney(s?.paid ?? 0)} · share {formatMoney(s?.share ?? 0)}
               </p>
             </li>
@@ -342,7 +343,7 @@ function SettleUp({
   transfers: ReturnType<typeof computeSettlements>
 }) {
   return (
-    <div className="border-t border-border px-4 py-4 sm:border-t-0 sm:border-l sm:px-5">
+    <div className="border-t border-border px-4 py-3 sm:border-t-0 sm:border-l sm:px-5">
       <h3 className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
         Settle up
         <span className="ml-1.5 rounded-full bg-accent px-1.5 py-px font-mono text-accent-foreground normal-case">
@@ -351,9 +352,9 @@ function SettleUp({
       </h3>
       <div aria-live="polite">
         {transfers.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Everyone is squared up. Nothing to settle.</p>
+          <p className="mt-2.5 text-sm text-muted-foreground">Everyone is squared up. Nothing to settle.</p>
         ) : (
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-2.5 space-y-1.5">
             {transfers.map((t) => {
               const from = personById(trip, t.from)
               const to = personById(trip, t.to)
@@ -361,7 +362,7 @@ function SettleUp({
               return (
                 <li
                   key={`${t.from}-${t.to}`}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-2"
+                  className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5"
                 >
                   <Avatar person={from} size="sm" />
                   <span className="flex min-w-0 flex-1 items-center gap-1 text-sm">

@@ -26,7 +26,7 @@ export function SplitAnatomy() {
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr]">
           <figure className="overflow-hidden rounded-2xl border border-border bg-card" data-reveal>
-            <figcaption className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-5 py-4">
+            <figcaption className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-4 sm:px-5">
               <span className="font-semibold">{taxi.description}</span>
               <span className="font-mono text-sm text-muted-foreground">
                 {formatMoney(taxi.amount)} · shares{' '}
@@ -34,14 +34,14 @@ export function SplitAnatomy() {
               </span>
             </figcaption>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[30rem] text-sm">
+              <table className="w-full min-w-[20rem] text-xs sm:min-w-[30rem] sm:text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50 text-left text-[11px] tracking-wide text-muted-foreground uppercase">
-                    <th scope="col" className="px-5 py-2.5 font-medium">Person</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Exact ¢</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Floor</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Leftover</th>
-                    <th scope="col" className="px-5 py-2.5 text-right font-medium">Charged</th>
+                    <th scope="col" className="px-3 py-2.5 sm:px-5 font-medium">Person</th>
+                    <th scope="col" className="px-2 py-2.5 sm:px-3 text-right font-medium">Exact ¢</th>
+                    <th scope="col" className="px-2 py-2.5 sm:px-3 text-right font-medium">Floor</th>
+                    <th scope="col" className="px-2 py-2.5 sm:px-3 text-right font-medium">Leftover</th>
+                    <th scope="col" className="px-3 py-2.5 sm:px-5 text-right font-medium">Charged</th>
                   </tr>
                 </thead>
                 <tbody className="font-mono tabular-nums">
@@ -49,32 +49,32 @@ export function SplitAnatomy() {
                     const p = personById(DEMO_SEED, r.personId)!
                     return (
                       <tr key={r.personId} className={cn('border-b border-border last:border-0', r.bonusCents && 'bg-accent/50')}>
-                        <th scope="row" className="px-5 py-3 text-left font-sans font-medium">
+                        <th scope="row" className="px-3 py-3 sm:px-5 text-left font-sans font-medium">
                           <span className="flex items-center gap-2">
                             <Avatar person={p} size="sm" />
                             {p.name}
                             <span className="font-mono text-xs font-normal text-muted-foreground">×{r.weight}</span>
                           </span>
                         </th>
-                        <td className="px-3 py-3 text-right text-muted-foreground">{r.exactCents.toFixed(2)}</td>
-                        <td className="px-3 py-3 text-right">{r.flooredCents}</td>
-                        <td className={cn('px-3 py-3 text-right', r.bonusCents ? 'font-semibold text-primary' : 'text-muted-foreground')}>
+                        <td className="px-2 py-3 sm:px-3 text-right text-muted-foreground">{r.exactCents.toFixed(2)}</td>
+                        <td className="px-2 py-3 sm:px-3 text-right">{r.flooredCents}</td>
+                        <td className={cn('px-2 py-3 sm:px-3 text-right', r.bonusCents ? 'font-semibold text-primary' : 'text-muted-foreground')}>
                           {r.bonusCents ? '+1' : '0'}
                         </td>
-                        <td className="px-5 py-3 text-right font-semibold">{formatMoney(r.share)}</td>
+                        <td className="px-3 py-3 sm:px-5 text-right font-semibold">{formatMoney(r.share)}</td>
                       </tr>
                     )
                   })}
                 </tbody>
                 <tfoot>
                   <tr className="border-t border-border bg-muted/30 font-mono tabular-nums">
-                    <th scope="row" className="px-5 py-3 text-left font-sans font-medium">Total</th>
-                    <td className="px-3 py-3 text-right text-muted-foreground">
+                    <th scope="row" className="px-3 py-3 sm:px-5 text-left font-sans font-medium">Total</th>
+                    <td className="px-2 py-3 sm:px-3 text-right text-muted-foreground">
                       {rows.reduce((s, r) => s + r.exactCents, 0).toFixed(2)}
                     </td>
-                    <td className="px-3 py-3 text-right">{rows.reduce((s, r) => s + r.flooredCents, 0)}</td>
-                    <td className="px-3 py-3 text-right">+{rows.reduce((s, r) => s + r.bonusCents, 0)}</td>
-                    <td className="px-5 py-3 text-right font-semibold">
+                    <td className="px-2 py-3 sm:px-3 text-right">{rows.reduce((s, r) => s + r.flooredCents, 0)}</td>
+                    <td className="px-2 py-3 sm:px-3 text-right">+{rows.reduce((s, r) => s + r.bonusCents, 0)}</td>
+                    <td className="px-3 py-3 sm:px-5 text-right font-semibold">
                       {formatMoney(rows.reduce((s, r) => s + r.share, 0))}
                     </td>
                   </tr>
@@ -145,7 +145,7 @@ function PlanCard({
 }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
-      <p className="flex items-center justify-between text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <p className="flex items-center justify-between gap-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
         {title}
         <span className={cn('rounded-full px-1.5 py-px font-mono normal-case', muted ? 'bg-muted' : 'bg-accent text-accent-foreground')}>
           {count} payments

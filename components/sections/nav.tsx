@@ -8,7 +8,7 @@ import { APP_URL, REPOS } from '@/lib/site'
 export function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <Container className="flex h-16 items-center gap-6">
+      <Container className="flex h-16 items-center gap-3">
         <a href="#top" aria-label="Splitsheet, back to top">
           <Logo />
         </a>
@@ -19,7 +19,7 @@ export function Nav() {
           </a>
           <a href={APP_URL} className={buttonClass('primary')}>
             Open the app
-            <ArrowUpRight aria-hidden />
+            <ArrowUpRight className="max-[359px]:hidden" aria-hidden />
           </a>
         </div>
       </Container>
